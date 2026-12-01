@@ -187,5 +187,5 @@ export async function drawShareCard(s) {
 
 export const shareText = (s) => {
   const f = shareFacts(s);
-  return `나 혼자만 캐시업 ${TOTAL}주 수료! 최종 ${RANK[f.grade]}급 헌터${f.awaken ? ' · 히든 각성' : ''} (시연용)`;
+  return `나 혼자만 캐시업 ${TOTAL}주 수료 · 최종 ${RANK[f.grade]}급 헌터${f.awaken ? ' · 히든 각성' : ''} (시연용)`;
 };

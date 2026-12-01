@@ -1,7 +1,6 @@
 import { DungeonArt, TopBar } from '../components/Shell.jsx';
-import { SparkIcon } from '../components/Icons.jsx';
 import { AMTS, AWAKEN_EXP, BASE_RATE, EXP_PAY, EXP_REQ, EXP_WALK, GUILD_MAX, MAX_RATE, RANK, S_BONUS, TICKETS, TOTAL, WALK_GOAL, WK_REQ } from '../lib/rules.js';
-import { AWAKEN_REWARD, GRADE_REWARD, GRADE_STORY, HUNTER, RC, RT } from '../lib/characters.js';
+import { AWAKEN_REWARD, BELLION_ART, GRADE_REWARD, GRADE_STORY, HUNTER, RC, RT } from '../lib/characters.js';
 import { fmt, pct, pp, won } from '../lib/format.js';
 import { maturityPrincipal } from '../lib/savings.js';
 
@@ -74,8 +73,8 @@ export default function Collab({ joined, onClose, onApply }) {
           </h2>
           <div className="ladder">
             <div className="lad aw">
-              <span className="g aw-ic">
-                <SparkIcon />
+              <span className="g aw-ic" aria-hidden="true">
+                <img src={BELLION_ART} alt="" />
               </span>
               <span>
                 <b>히든 각성 · 최종 연출</b>
@@ -91,7 +90,7 @@ export default function Collab({ joined, onClose, onApply }) {
               .reverse()
               .map((i) => (
                 <div className="lad" key={i}>
-                  <span className="g" style={{ background: RC[i], color: RT[i] }}>
+                  <span className={'g' + (i < RANK.length - 1 ? ' plain' : '')} style={{ background: RC[i], color: RT[i] }}>
                     {RANK[i]}
                   </span>
                   <span>
@@ -145,7 +144,7 @@ export default function Collab({ joined, onClose, onApply }) {
         </p>
       </div>
       <div className="bottom-cta">
-        <button type="button" className="kb-btn black" onClick={onApply}>
+        <button type="button" className="kb-btn" onClick={onApply}>
           {joined ? '내 적금 보러 가기' : '나 혼자만 캐시업 신청하기'}
         </button>
       </div>

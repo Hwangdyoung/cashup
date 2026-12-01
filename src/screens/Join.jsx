@@ -84,7 +84,6 @@ export default function Join({ onExit, onOpen, sound }) {
                         <Sil className="hpick-sil" />
                         <span className="hpick-soon">
                           <b>시즌 2</b>
-                          <small>COMING SOON</small>
                         </span>
                       </DungeonArt>
                       <b>{h.n}</b>

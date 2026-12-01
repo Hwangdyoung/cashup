@@ -20,7 +20,7 @@ export default function StampBoard({ s }) {
           const w = i + 1;
           const x = s.weeks[w];
           return (
-            <div key={w} className={`stamp ${x ?? ''}${w === s.wk && !s.matured && !x ? ' now' : ''}`} title={w + '주차 ' + (LABEL[x] ?? '예정')}>
+            <div key={w} className={`stamp ${x ? 'stp-' + x : ''}${w === s.wk && !s.matured && !x ? ' now' : ''}`} title={w + '주차 ' + (LABEL[x] ?? '예정')}>
               {w}
             </div>
           );

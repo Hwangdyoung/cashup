@@ -41,7 +41,7 @@ function launch(){if(!PRACTICE){if(chances<=0)return out();chances--;env.onLaunc
  (cur===1?G1:G2).begin(PRACTICE?'체험 · '+m.name:m.name)}
 /* 결과: 내 점수 / 기준 점수 */
 function finish(id,r){var ok=r.score>=r.pass;SNDX.mode(ok?'win':'fail');
- var msg=ok?'<em>기준 점수</em>를 넘었어요':(r.win?'끝까지 버텼어요. 조금만 더!':'체력이 모두 떨어졌어요');
+ var msg=ok?'<em>기준 점수</em>를 넘었어요':(r.win?'끝까지 버텼어요. 조금만 더 하면 돼요':'체력이 모두 떨어졌어요');
  var pct=Math.max(2,Math.min(100,r.score/r.pass*100));
  var detail=r.rows[0][0]+' '+r.rows[0][1]+' · '+r.rows[1][0]+' '+r.rows[1][1];
  var sub=ok?'재납입하면 완납으로 인정돼요':(chances>0?'남은 도전 '+chances+'번 · 게임을 바꿔도 돼요':(r.weak?'마나 결정을 많이 모을수록 점수가 커져요':'도전 기회를 모두 썼어요'));

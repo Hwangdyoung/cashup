@@ -1,6 +1,6 @@
-import { RANK } from '../lib/rules.js';
+import { PAY_DAYS, RANK } from '../lib/rules.js';
 import { HUNTER, RC, RT } from '../lib/characters.js';
-import { DAYS, pct } from '../lib/format.js';
+import { pct } from '../lib/format.js';
 import { rates } from '../lib/savings.js';
 
 /* 적금 상세 위쪽: 등급 배지 · 헌터 이름 · 주차 · 만기 예상 금리 */
@@ -15,7 +15,7 @@ export default function Header({ s, onRate }) {
         <b>
           {HUNTER.n} <em>{RANK[g]}급 헌터</em>
         </b>
-        <span>{s.matured ? '26주 도전 완료' : HUNTER.title + ' · ' + DAYS[s.day] + '요일'}</span>
+        <span>{s.matured ? '26주 도전 완료' : `${s.wk}주차 · 매주 ${PAY_DAYS[s.payDay]}요일 자동이체`}</span>
       </div>
       <button type="button" className="ratepill" aria-label="우대금리 보기" onClick={onRate}>
         <span>만기 예상</span>

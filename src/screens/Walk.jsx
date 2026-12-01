@@ -61,7 +61,7 @@ export default function Walk({ s, onWalk }) {
         </div>
         <p className="small" style={{ marginTop: 6 }}>
           {aw
-            ? '조건 달성! 만기 때 ' + HUNTER.n + ' 최종 연출(벨리온)과 추가 리워드(예정)가 열려요'
+            ? '조건 달성 · 만기 때 ' + HUNTER.n + ' 최종 연출(벨리온)과 추가 리워드(예정)가 열려요'
             : '목표를 ' + needDays + '일 더 채우면 각성 · 만기까지 ' + daysLeft + '일 남음'}
         </p>
       </div>
