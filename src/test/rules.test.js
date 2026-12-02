@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AWAKEN_EXP, DEMO_GUILD_CODE, GUILD_CAP, GUILD_CODE_RE, GUILD_DROP_MISS, MAX_RATE, TICKETS, TIERS, TOTAL } from '../lib/rules.js';
 import { awakened, gradeOf, makeGuildCode, maturityPrincipal, openSavings, principal, rates, tier } from '../lib/savings.js';
-import { addMates, demoFinish, demoMiss, demoTo25, demoWeek, gameFailed, nextDay, nudgeMate, pay, repay, useTicket, walk } from '../lib/actions.js';
+import { addMates, demoFinish, demoFive, demoMiss, demoTo25, demoWeek, gameFailed, nextDay, nudgeMate, pay, repay, useTicket, walk } from '../lib/actions.js';
 import { guildFeed, guildMates, guildQuest } from '../lib/guild.js';
 
 /* CLAUDE.md '확정된 상품 규칙'이 코드에 그대로 들어갔는지 본다 */
@@ -207,5 +207,39 @@ describe('길드 정원', () => {
     const fx = addMates(s, 1);
     expect(s.members).toBe(GUILD_CAP);
     expect(fx[0].text).toContain('정원');
+  });
+});
+
+describe('만기 직전 남은 페널티 게이트', () => {
+  const at26Gate = () => {
+    const s = start();
+    demoTo25(s, { autoWalk: true });
+    demoWeek(s, { autoWalk: true });
+    demoMiss(s); // 26주차 미납 → 게이트 (유예권 남음)
+    return s;
+  };
+  it('26주차가 게이트로 남으면 시간을 더 넘기지 않고 안내만 한다 (걷기 EXP가 26주 최대치를 넘지 않게)', () => {
+    const s = at26Gate();
+    expect(s.weeks[TOTAL]).toBe('gate');
+    const before = JSON.stringify(s);
+    for (const f of [() => nextDay(s, { autoWalk: true }), () => demoWeek(s, { autoWalk: true }), () => demoFive(s, { autoWalk: true }), () => demoMiss(s)]) {
+      const fx = f();
+      expect(fx[0].text).toContain('만기');
+    }
+    expect(JSON.stringify(s)).toBe(before);
+    expect(s.walkExp).toBeLessThanOrEqual(TOTAL * 7 * 100);
+  });
+  it('게이트를 재납입하면 바로 만기', () => {
+    const s = at26Gate();
+    useTicket(s);
+    const fx = repay(s, TOTAL);
+    expect(s.matured).toBe(true);
+    expect(fx.some((f) => f.type === 'result')).toBe(true);
+  });
+  it('25주차 이후에는 25주로 이동이 아무것도 바꾸지 않는다', () => {
+    const s = at26Gate();
+    const before = JSON.stringify(s);
+    demoTo25(s, { autoWalk: true });
+    expect(JSON.stringify(s)).toBe(before);
   });
 });

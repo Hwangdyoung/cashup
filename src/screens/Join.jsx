@@ -20,6 +20,12 @@ const SILHOUETTE = { haein: HaeinSilhouette, yunho: YunhoSilhouette };
 const STEPS = ['hunter', 'terms', 'amount', 'debit', 'guild', 'summary'];
 
 /* 가입 단계. 마치면 onOpen({ base, payDay, guild }) */
+/* 초대 코드 입력 정리: 대문자로, 공백·기호는 빼고, HUNTER 뒤 하이픈은 자동으로 (hunter7k2q → HUNTER-7K2Q) */
+const normCode = (v) => {
+  const t = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return t.startsWith('HUNTER') && t.length > 6 ? 'HUNTER-' + t.slice(6, 10) : t.slice(0, 11);
+};
+
 export default function Join({ onExit, onOpen, sound }) {
   const [step, setStep] = useState(0);
   const [agree, setAgree] = useState({ doc: false, prod: false, pre: false, law: false });
@@ -257,8 +263,8 @@ export default function Join({ onExit, onOpen, sound }) {
                   <span>친구가 보낸 코드를 넣어요.</span>
                   {guildMode === 'join' && (
                     <>
-                      <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="HUNTER-0000" maxLength={11} aria-label="초대 코드" autoComplete="off" />
-                      {code && !codeOk && <p className="err">HUNTER-로 시작하는 8자리 코드를 넣어 주세요</p>}
+                      <input value={code} onChange={(e) => setCode(normCode(e.target.value))} placeholder="HUNTER-0000" maxLength={11} aria-label="초대 코드" autoComplete="off" />
+                      {code && !codeOk && <p className="err">HUNTER- 뒤에 영문·숫자 4자리를 넣어 주세요</p>}
                       <button type="button" className="fill" onClick={() => setCode(DEMO_GUILD_CODE)}>
                         <span className="demo-chip">시연</span> 예시 코드 넣기 ({DEMO_GUILD_CODE})
                       </button>

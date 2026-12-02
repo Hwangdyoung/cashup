@@ -389,7 +389,7 @@ export default function App() {
             }}
           />
         )}
-        {!game && !awaken && modal?.kind !== 'welcome' && (
+        {!game && !awaken && !rankUp && modal?.kind !== 'welcome' && (
           <DemoRemote
             open={remote}
             onToggle={() => {

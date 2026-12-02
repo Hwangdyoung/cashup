@@ -177,9 +177,15 @@ export function repay(s, w) {
 
 /* ───── 시연 컨트롤 ───── */
 
+/* 26주차까지 정리됐는데 남은 페널티 게이트 때문에 아직 만기가 아니면 시간을 더 넘기지 않는다
+   (넘기면 26주차가 끝없이 반복되고 걷기 EXP가 26주 최대치를 넘는다) */
+const waitingMaturity = (s) => !s.matured && s.wk === TOTAL && !!s.weeks[TOTAL];
+const waitFx = () => [sys('[{만기}를 앞두고 있습니다]\n남은 페널티 게이트를 홈에서 정리하면 만기 결과가 나와요', '', 'deny')];
+
 export function nextDay(s, { autoWalk }) {
   const fx = [];
   if (s.matured) return fx;
+  if (waitingMaturity(s)) return waitFx();
   autoWalkDay(s, autoWalk);
   if (s.day < 6) {
     const before = guildQuest(s).done;
@@ -197,6 +203,7 @@ export function nextDay(s, { autoWalk }) {
 export function demoWeek(s, { autoWalk }) {
   const fx = [];
   if (s.matured) return fx;
+  if (waitingMaturity(s)) return waitFx();
   if (!s.weeks[s.wk]) payWeek(s);
   const w = s.wk;
   advanceWeek(s, fx, autoWalk);
@@ -209,6 +216,7 @@ export function demoWeek(s, { autoWalk }) {
 export function demoFive(s, { autoWalk }) {
   const fx = [];
   if (s.matured) return fx;
+  if (waitingMaturity(s)) return waitFx();
   let k = 0;
   for (let i = 0; i < 5 && !s.matured; i++) {
     if (!s.weeks[s.wk] && payWeek(s)) k++;
@@ -216,8 +224,8 @@ export function demoFive(s, { autoWalk }) {
     advanceWeek(s, fx, autoWalk);
     if (last) break;
   }
-  if (s.matured) return fx;
-  fx.push(sys('[{' + k + '주 연속} 납입했습니다]\n' + s.wk + '주차 · EXP ' + fmt(s.exp) + ' · 만기 예상 ' + pct(rates(s).exp), '', 'level'));
+  if (s.matured || waitingMaturity(s)) return fx;
+  fx.push(sys((k ? '[{' + k + '주 연속} 납입했습니다]' : '[{' + s.wk + '주차}로 넘어왔습니다]') + '\n' + s.wk + '주차 · EXP ' + fmt(s.exp) + ' · 만기 예상 ' + pct(rates(s).exp), '', 'level'));
   checkGrade(s, fx);
   return fx;
 }
@@ -225,6 +233,7 @@ export function demoFive(s, { autoWalk }) {
 export function demoMiss(s) {
   const fx = [];
   if (s.matured) return fx;
+  if (waitingMaturity(s)) return waitFx();
   if (s.weeks[s.wk]) {
     fx.push(sys('[이번 주는 이미 처리되었습니다]\n다음 주로 넘어간 뒤 시도해 주세요', '', 'deny'));
     return fx;
@@ -240,6 +249,7 @@ export function demoMiss(s) {
 export function demoTo25(s, { autoWalk }) {
   const fx = [];
   if (s.matured) return fx;
+  if (s.wk >= 25) return [sys('[이미 {' + s.wk + '주차}입니다]\n다음 주 · 다음 날로 넘겨 주세요', '', 'deny')];
   while (s.wk < 25) {
     if (!s.weeks[s.wk]) {
       s.weeks[s.wk] = 'paid';
