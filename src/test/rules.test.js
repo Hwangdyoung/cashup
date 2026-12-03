@@ -38,10 +38,20 @@ describe('금리', () => {
 });
 
 describe('EXP · 등급', () => {
+  it('개설할 때 1주차가 바로 납입된다 (개설 완료의 출금 알림과 같음)', () => {
+    const s = start(5000);
+    expect(s.weeks[1]).toBe('paid');
+    expect(principal(s)).toBe(5000);
+    expect(s.exp).toBe(1000);
+    expect(pay(s)).toEqual([]); // 같은 주 두 번 납입 없음
+  });
+
   it('납입 +1,000, 8,000보 +100, 10,000보 보너스는 없다', () => {
     const s = start();
+    demoWeek(s, { autoWalk: false });
     pay(s);
-    expect(s.exp).toBe(1000);
+    expect(s.exp).toBe(2000);
+    s.exp = 1000;
     walk(s, 8000);
     expect(s.exp).toBe(1100);
     walk(s, 4000);
@@ -75,25 +85,27 @@ describe('히든 각성', () => {
 describe('미납 · 유예권', () => {
   it('유예권 2장, 다 쓰면 미납 확정되고 S급 우대가 사라진다', () => {
     const s = start();
+    demoWeek(s, { autoWalk: false });
     demoMiss(s);
-    expect(s.weeks[1]).toBe('gate');
+    expect(s.weeks[2]).toBe('gate');
     expect(s.tickets).toBe(TICKETS);
     useTicket(s);
-    gameFailed(s, 1, true);
-    expect(s.weeks[1]).toBe('gate');
+    gameFailed(s, 2, true);
+    expect(s.weeks[2]).toBe('gate');
     useTicket(s);
-    gameFailed(s, 1, true);
-    expect(s.weeks[1]).toBe('lost');
+    gameFailed(s, 2, true);
+    expect(s.weeks[2]).toBe('lost');
     expect(rates(s).s.st).toBe('fail');
     expect(rates(s).max).toBe(4);
   });
 
   it('페널티 퀘스트 통과 후 재납입하면 완납으로 인정', () => {
     const s = start();
+    demoWeek(s, { autoWalk: false });
     demoMiss(s);
     useTicket(s);
-    repay(s, 1);
-    expect(s.weeks[1]).toBe('rescued');
+    repay(s, 2);
+    expect(s.weeks[2]).toBe('rescued');
     expect(rates(s).s.st).toBe('prog');
   });
 
@@ -156,10 +168,10 @@ describe('길드 협동 (시연용 길드원)', () => {
     const solo = start();
     expect(guildQuest(solo).done).toBe(false);
     const s = start();
-    addMates(s, 1); // 1번 길드원은 화요일(1) 납입
-    nextDay(s, { autoWalk: false });
+    addMates(s, 1); // 1번 길드원은 화요일(1) 납입, 나는 개설 때 1주차 납입
+    expect(guildQuest(s).done).toBe(false);
+    const fx = nextDay(s, { autoWalk: false });
     expect(guildMates(s)[0].paid).toBe(true);
-    const fx = pay(s);
     expect(guildQuest(s).done).toBe(true);
     expect(fx.some((f) => f.type === 'sys' && f.text.includes('길드 주간 퀘스트'))).toBe(true);
   });

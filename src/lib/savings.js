@@ -1,4 +1,4 @@
-import { AWAKEN_EXP, BASE_RATE, DEMO_GUILD_MEMBERS, EXP_REQ, GUILD_MAX, LAST, RANK, S_BONUS, TICKETS, TIERS, TOTAL, WK_REQ } from './rules.js';
+import { AWAKEN_EXP, BASE_RATE, DEMO_GUILD_MEMBERS, EXP_PAY, EXP_REQ, GUILD_MAX, LAST, RANK, S_BONUS, TICKETS, TIERS, TOTAL, WK_REQ } from './rules.js';
 
 /* 적금 상태 하나
    joined: 가입했는지 (가입 전에는 카카오뱅크 홈·콜라보 페이지만)
@@ -29,10 +29,15 @@ export const fresh = () => ({
   guildLog: [], // 길드원 합류 기록 [{ t, i }]
 });
 
-/* 가입: 시작 금액 · 자동이체 요일 · 길드(만들기 / 받은 코드로 참여) */
+/* 가입: 시작 금액 · 자동이체 요일 · 길드(만들기 / 받은 코드로 참여)
+   개설할 때 첫 납입(1주차 시작 금액)이 바로 출금되므로 1주차는 납입 완료로 시작한다 (개설 완료 화면의 출금 알림과 맞춤) */
 export function openSavings({ base, payDay = 1, guild = { mode: 'create', code: makeGuildCode() } }) {
+  const weeks = Array(TOTAL + 1).fill(null);
+  weeks[1] = 'paid';
   return {
     ...fresh(),
+    weeks,
+    exp: EXP_PAY,
     joined: true,
     base,
     payDay,
